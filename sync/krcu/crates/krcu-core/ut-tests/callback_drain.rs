@@ -24,7 +24,7 @@ fn enqueue_marker(queue: &CallbackQueue, marker: UnsafeRef<CallbackNode>) -> boo
 fn ordered_node(order: &Arc<AtomicUsize>, id: usize) -> UnsafeRef<CallbackNode> {
     let order = order.clone();
     Fixture::prepare(move || {
-        let _ = order.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |old| {
+        let _ = order.try_update(Ordering::Relaxed, Ordering::Relaxed, |old| {
             Some(old * 10 + id)
         });
     })

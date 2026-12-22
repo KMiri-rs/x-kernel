@@ -450,11 +450,12 @@ fn format_icr(
     let mut value = 0;
     value.set_bit_range(ICR_VECTOR, u64::from(vector));
     value.set_bit_range(ICR_DELIVERY_MODE, mode.into_u64());
-    value.set_bit(
+    bit::BitIndex::set_bit(
+        &mut value,
         ICR_DESTINATION_MODE,
         destination_mode == IpiDestMode::Logical,
     );
-    value.set_bit(ICR_LEVEL, true);
+    bit::BitIndex::set_bit(&mut value, ICR_LEVEL, true);
     value
 }
 

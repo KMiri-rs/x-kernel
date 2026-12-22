@@ -306,7 +306,7 @@ impl Folio {
     pub(super) fn invalidate(&self) {
         let _previous = self
             .flags
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |flags| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |flags| {
                 Some((flags | INVALIDATED) & !DIRTY)
             });
     }
@@ -317,7 +317,7 @@ impl Folio {
         // dirtiness after the mapping owner has discarded their identity.
         let _previous = self
             .flags
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |flags| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |flags| {
                 (flags & INVALIDATED == 0).then_some(flags | DIRTY)
             });
     }

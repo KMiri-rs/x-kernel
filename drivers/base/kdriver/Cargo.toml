@@ -5,7 +5,6 @@ edition.workspace = true
 authors.workspace = true
 description = "Driver object model with generation semantics"
 license.workspace = true
-homepage.workspace = true
 repository.workspace = true
 documentation.workspace = true
 

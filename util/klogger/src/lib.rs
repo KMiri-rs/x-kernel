@@ -20,7 +20,7 @@ pub use log::{debug, error, info, trace, warn};
 #[macro_export]
 macro_rules! kprint {
     ($($arg:tt)*) => {
-        $crate::print_fmt(format_args!($($arg)*)).unwrap();
+        $crate::print_fmt(format_args!($($arg)*)).unwrap()
     }
 }
 
@@ -28,7 +28,7 @@ macro_rules! kprint {
 macro_rules! kprintln {
     () => { $crate::kprint!("\n") };
     ($($arg:tt)*) => {
-        $crate::print_fmt(format_args!("{}\n", format_args!($($arg)*))).unwrap();
+        $crate::print_fmt(format_args!("{}\n", format_args!($($arg)*))).unwrap()
     }
 }
 

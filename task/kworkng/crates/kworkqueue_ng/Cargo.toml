@@ -5,7 +5,6 @@ edition.workspace = true
 publish = false
 authors.workspace = true
 license.workspace = true
-homepage.workspace = true
 repository.workspace = true
 documentation.workspace = true
 description = "Prepared work lifecycle and per-CPU queue management"

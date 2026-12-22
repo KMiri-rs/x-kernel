@@ -80,7 +80,7 @@ impl Drop for ProcessUserGuard {
     fn drop(&mut self) {
         let released =
             self.process_users
-                .fetch_update(Ordering::AcqRel, Ordering::Acquire, |count| {
+                .try_update(Ordering::AcqRel, Ordering::Acquire, |count| {
                     count.checked_sub(1)
                 });
         assert!(
@@ -182,7 +182,7 @@ impl FsStruct {
         let process_users = self
             .process_users
             .get_or_insert_with(|| Arc::new(AtomicUsize::new(0)));
-        let added = process_users.fetch_update(Ordering::AcqRel, Ordering::Acquire, |count| {
+        let added = process_users.try_update(Ordering::AcqRel, Ordering::Acquire, |count| {
             count.checked_add(1)
         });
         assert!(

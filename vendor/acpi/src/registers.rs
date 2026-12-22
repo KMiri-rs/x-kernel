@@ -75,12 +75,12 @@ where
         };
 
         let mut pm1a = self.pm1a.read()?;
-        pm1a.set_bit(enable_offset + event_bit, enabled);
+        bit_field::BitField::set_bit(&mut pm1a, enable_offset + event_bit, enabled);
         self.pm1a.write(pm1a)?;
 
         if let Some(pm1b) = &self.pm1b {
             let mut value = pm1b.read()?;
-            value.set_bit(enable_offset + event_bit, enabled);
+            bit_field::BitField::set_bit(&mut value, enable_offset + event_bit, enabled);
             pm1b.write(value)?;
         }
 
@@ -147,12 +147,12 @@ where
         };
 
         let mut pm1a = self.pm1a.read()?;
-        pm1a.set_bit(control_bit, set);
+        bit_field::BitField::set_bit(&mut pm1a, control_bit, set);
         self.pm1a.write(pm1a)?;
 
         if let Some(pm1b) = &self.pm1b {
             let mut value = pm1b.read()?;
-            value.set_bit(control_bit, set);
+            bit_field::BitField::set_bit(&mut value, control_bit, set);
             pm1b.write(value)?;
         }
 

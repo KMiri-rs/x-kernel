@@ -3,7 +3,6 @@ name = "uapp"
 edition.workspace = true
 authors.workspace = true
 license.workspace = true
-homepage.workspace = true
 repository.workspace = true
 description = "Inject X-Kernel user-space applications into an existing disk image"
 

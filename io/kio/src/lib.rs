@@ -4,6 +4,7 @@
 
 #![doc = include_str!("../README.md")]
 #![no_std]
+#![feature(core_io)]
 #![feature(core_io_borrowed_buf)]
 #![feature(min_specialization)]
 #![feature(maybe_uninit_fill)]

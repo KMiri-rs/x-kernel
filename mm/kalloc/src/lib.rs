@@ -146,7 +146,7 @@ impl UsageCounters {
 
     fn alloc(&self, kind: UsageKind, size_bytes: usize) {
         self.allocated_bytes[kind as usize]
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
                 current.checked_add(size_bytes)
             })
             .expect("kalloc usage overflow");
@@ -156,7 +156,7 @@ impl UsageCounters {
         // Release publishes the allocation that must precede every valid
         // free. The snapshot acquires freed totals before reading allocations.
         self.freed_bytes[kind as usize]
-            .fetch_update(Ordering::Release, Ordering::Relaxed, |current| {
+            .try_update(Ordering::Release, Ordering::Relaxed, |current| {
                 current.checked_add(size_bytes)
             })
             .expect("kalloc freed usage overflow");

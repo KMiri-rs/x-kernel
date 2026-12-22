@@ -2563,7 +2563,7 @@ impl VfsInode {
     pub(crate) fn mark_file_capability(&self, state: FileCapabilityState) {
         let _ =
             self.capability_state
-                .fetch_update(Ordering::AcqRel, Ordering::Acquire, |current| {
+                .try_update(Ordering::AcqRel, Ordering::Acquire, |current| {
                     Some(pack_file_capability(current, state))
                 });
     }

@@ -26,7 +26,7 @@ impl Queue {
     pub(super) fn publish_color(&self, color: usize) -> usize {
         assert!(color < COLOR_COUNT);
         self.control
-            .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |control| {
+            .try_update(Ordering::SeqCst, Ordering::SeqCst, |control| {
                 Some((control & !COLOR_MASK) | color)
             })
             .expect("unconditional color update")

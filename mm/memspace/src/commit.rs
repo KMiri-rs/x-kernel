@@ -49,7 +49,7 @@ impl CommitCharge {
         check_memory_commitment(size_bytes)?;
         let pages = size_bytes / PAGE_SIZE_4K;
         COMMITTED_PAGES
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
                 current.checked_add(pages)
             })
             .map_err(|_| KError::NoMemory)?;

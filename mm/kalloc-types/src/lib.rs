@@ -12,7 +12,7 @@
 
 #![no_std]
 #![feature(derive_coerce_pointee)]
-#![feature(allocator_api)]
+#![feature(allocator_ext)]
 #![feature(fn_traits, unboxed_closures, tuple_trait)]
 
 extern crate alloc;

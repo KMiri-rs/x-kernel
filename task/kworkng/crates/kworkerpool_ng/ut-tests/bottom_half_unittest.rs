@@ -28,7 +28,7 @@ impl ExecutionProvider for Arc<Probe> {
     fn acquire(&self) -> (Option<Self>, ProviderRemainder) {
         match self
             .pending
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |n| n.checked_sub(1))
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |n| n.checked_sub(1))
         {
             Ok(n) => (
                 Some(self.clone()),

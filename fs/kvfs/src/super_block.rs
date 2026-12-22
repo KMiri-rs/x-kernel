@@ -413,7 +413,7 @@ impl AtomicSuperBlockFlags {
     fn mark_read_only(&self) {
         let _ = self
             .0
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
                 // Revoke even if RDONLY was already set: a writable remount may
                 // have validated a healthy read-only filesystem before this event.
                 Some((current | SuperBlockFlags::RDONLY.bits()) & !SUPERBLOCK_RECONFIGURE_ALLOWED)
@@ -442,7 +442,7 @@ impl SuperBlockFlagUpdate<'_> {
         // a failed syscall. No flags change if the filesystem application fails.
         self.flags
             .0
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
                 if current & SUPERBLOCK_RECONFIGURE_ALLOWED == 0
                     && !flags.contains(SuperBlockFlags::RDONLY)
                 {
@@ -456,7 +456,7 @@ impl SuperBlockFlagUpdate<'_> {
         let _ = self
             .flags
             .0
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
                 let mut published = flags;
                 if current & SUPERBLOCK_RECONFIGURE_ALLOWED == 0 {
                     published.insert(SuperBlockFlags::RDONLY);

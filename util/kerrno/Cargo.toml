@@ -5,7 +5,6 @@ edition.workspace = true
 authors.workspace = true
 description = "Generic error code representation."
 license.workspace = true
-homepage.workspace = true
 repository.workspace = true
 documentation.workspace = true
 keywords = ["errno"]

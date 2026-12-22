@@ -132,8 +132,9 @@ detect a temporary unmask followed by a later mask.
 
 CI runs this target in the normal x86_64 Build Artifact stage on a native
 x86_64 agent. Other architectures do not execute this architecture-specific
-host binary. The standalone lockfile pins x86_64 to 0.15.4, matching the kernel;
-this is a local change separate from the pristine archive import.
+host binary. The standalone lockfile pins x86_64 to 0.15.4; the kernel pins
+x86_64 0.15.5 for the expanded nightly `Step` trait. This is a local change
+separate from the pristine archive import.
 Kernel unittest boot checks additionally verify the caller's prepared hardware
 state before activation; host tests alone cannot detect the host choosing the
 wrong initialization API.
@@ -142,6 +143,9 @@ wrong initialization API.
 refresh ESR (subject to the legacy maximum-LVT guard), read status, and EOI
 once. The host register-access tests verify this order and the legacy branch;
 they do not emulate the hardware mechanism that latches physical error bits.
+
+Integer bit access uses fully qualified `bit::BitIndex` calls to avoid method
+name collisions with newer standard library APIs.
 
 ## acpi
 
@@ -157,9 +161,10 @@ The import commit preserves the published archive byte-for-byte. The archive
 was independently re-fetched from crates.io and re-hashed on 2026-11-08; the
 SHA-256 above is the re-fetched value, not a copy of the previously cached
 archive. Crate consumers must alias it (`acpi-rs`) because the workspace
-already has an internal package named `acpi`. The crate is `#![no_std]` with
-`#![feature(allocator_api)]`, so it needs `RUSTC_BOOTSTRAP=1`; the repository
-`.cargo/config.toml` already sets that for all workspace and host test builds.
+already has an internal package named `acpi`. The crate is `#![no_std]`; it
+uses `allocator_ext` for allocator-aware vector construction on the
+2026-11-13 toolchain. The repository `.cargo/config.toml` sets
+`RUSTC_BOOTSTRAP=1` for this and other unstable workspace features.
 
 ### Source Review
 
@@ -292,8 +297,9 @@ tar -xzf ~/.cargo/registry/cache/*/intrusive-collections-0.10.2.crate \
   -C /tmp/ic --strip-components=1 && diff -r /tmp/ic vendor/intrusive-collections
 ```
 
-The diff must show only `src/lib.rs` (module registration and re-exports) plus
-the patch files listed below.
+The diff must show only `src/lib.rs` (module registration, re-exports, and
+removal of the now-stable `const_fn_trait_bound` feature gate) plus the patch
+files listed below.
 
 It is vendored because this is the repository's single intrusive-list base (the
 12-10 ruling, taken through `util/klist`), and the RCU-visible operation set

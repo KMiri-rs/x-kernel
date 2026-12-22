@@ -34,7 +34,7 @@ impl TestResidency {
 impl CacheResidency for TestResidency {
     fn try_add_folio(&self) -> kerrno::KResult<()> {
         self.used
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |used| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |used| {
                 (used < self.limit).then_some(used + 1)
             })
             .map(|_| ())

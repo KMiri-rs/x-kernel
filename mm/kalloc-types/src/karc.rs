@@ -71,6 +71,11 @@ unsafe impl Allocator for SharedAllocator {
     }
 }
 
+// SAFETY: Cloning copies the immutable allocation policy. Every copy uses the
+// same backend and layout-based release path, so any clone can release storage
+// allocated by another copy after the final Arc/Weak owner is dropped.
+unsafe impl core::alloc::AllocatorClone for SharedAllocator {}
+
 /// Fallibly allocated shared ownership of a sized value.
 ///
 /// Clone and downgrade do not allocate. The last strong owner runs `T::drop`

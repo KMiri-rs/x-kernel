@@ -105,7 +105,7 @@ impl PidsController {
     /// Charges a task migrated in from another cgroup, bypassing `max`.
     fn add_migrated_task(&self) -> KResult<()> {
         self.current
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |current| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |current| {
                 current.checked_add(1)
             })
             .map(|_| ())
@@ -116,7 +116,7 @@ impl PidsController {
     fn release_tasks(&self, count: usize) {
         let result = self
             .current
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |current| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |current| {
                 current.checked_sub(count)
             });
         // A failed decrement indicates a broken membership invariant. Keep the

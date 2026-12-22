@@ -226,7 +226,6 @@
 //! callback dependency cycles. These features do not change storage ownership.
 
 #![no_std]
-#![feature(allocator_api)]
 
 extern crate alloc;
 

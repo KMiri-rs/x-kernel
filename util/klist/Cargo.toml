@@ -5,7 +5,6 @@ edition.workspace = true
 authors.workspace = true
 description = "System-wide intrusive-list base: one name, two operation sets"
 license.workspace = true
-homepage.workspace = true
 repository.workspace = true
 documentation.workspace = true
 keywords = ["linked-list", "roster", "no-std"]

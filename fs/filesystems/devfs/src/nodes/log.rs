@@ -3,7 +3,7 @@
 // See LICENSES for license details.
 
 use alloc::vec;
-use core::{bstr::ByteStr, future::poll_fn, task::Poll};
+use core::{byte_str::ByteStr, future::poll_fn, task::Poll};
 
 use kerrno::{KErrorKind, LinuxError, LinuxResult};
 use knet::{

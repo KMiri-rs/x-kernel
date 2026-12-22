@@ -78,7 +78,7 @@ impl EventFd {
         // previous value is only informational, so a miss reports zero.
         let previous = self
             .count
-            .fetch_update(Ordering::Release, Ordering::Acquire, |count| {
+            .try_update(Ordering::Release, Ordering::Acquire, |count| {
                 Some(count.saturating_add(value).min(u64::MAX - 1))
             })
             .unwrap_or(0);
@@ -113,7 +113,7 @@ impl EventfdFops {
         poll_file_io(state.as_ref(), IoEvents::IN, file.is_nonblocking(), || {
             let result = state
                 .count
-                .fetch_update(Ordering::Release, Ordering::Acquire, |count| {
+                .try_update(Ordering::Release, Ordering::Acquire, |count| {
                     if count > 0 {
                         let dec = if state.semaphore { 1 } else { count };
                         Some(count - dec)
@@ -151,7 +151,7 @@ impl EventfdFops {
         poll_file_io(state.as_ref(), IoEvents::OUT, file.is_nonblocking(), || {
             let result = state
                 .count
-                .fetch_update(Ordering::Release, Ordering::Acquire, |count| {
+                .try_update(Ordering::Release, Ordering::Acquire, |count| {
                     if u64::MAX - count > value {
                         Some(count + value)
                     } else {

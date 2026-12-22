@@ -211,7 +211,7 @@ impl TaskReader {
         // Atomic RMW checks and updates shared state observed by the scheduler;
         // Acquire keeps scope operations after entry, Release publishes nesting.
         self.nesting
-            .fetch_update(Ordering::AcqRel, Ordering::Relaxed, |depth| {
+            .try_update(Ordering::AcqRel, Ordering::Relaxed, |depth| {
                 depth.checked_add(1)
             })
             .is_ok()
@@ -220,7 +220,7 @@ impl TaskReader {
     fn try_leave(&self) -> Option<usize> {
         // Scope accesses precede the exit observed by scheduler inspection.
         self.nesting
-            .fetch_update(Ordering::Release, Ordering::Relaxed, |depth| {
+            .try_update(Ordering::Release, Ordering::Relaxed, |depth| {
                 depth.checked_sub(1)
             })
             .ok()

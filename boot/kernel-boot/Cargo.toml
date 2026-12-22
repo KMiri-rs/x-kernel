@@ -4,7 +4,6 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
-homepage.workspace = true
 repository.workspace = true
 keywords = ["bootloader", "x-kernel", "multi-arch", "position-independent"]
 description = "Architecture boot entry and handoff layer for x-kernel"

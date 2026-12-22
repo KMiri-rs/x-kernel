@@ -6,7 +6,6 @@ edition.workspace = true
 publish = false
 authors.workspace = true
 license.workspace = true
-homepage.workspace = true
 repository.workspace = true
 documentation.workspace = true
 description = "Prepared workqueue APIs and safe ownership wrappers"

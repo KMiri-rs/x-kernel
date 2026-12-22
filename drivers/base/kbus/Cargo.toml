@@ -5,7 +5,6 @@ edition.workspace = true
 authors.workspace = true
 description = "Bus objects and the bus-side protocols"
 license.workspace = true
-homepage.workspace = true
 repository.workspace = true
 documentation.workspace = true
 

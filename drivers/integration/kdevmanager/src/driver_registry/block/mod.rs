@@ -25,7 +25,7 @@ fn allocate_mmc_disk() -> driver_base::DriverResult<(u32, u32)> {
 #[cfg(any(feature = "ahci", feature = "bcm2835-sdhci", feature = "sdmmc"))]
 fn allocate_disk(counter: &AtomicU32, minors: u32) -> driver_base::DriverResult<(u32, u32)> {
     let index = counter
-        .fetch_update(Ordering::AcqRel, Ordering::Acquire, |index| {
+        .try_update(Ordering::AcqRel, Ordering::Acquire, |index| {
             index.checked_mul(minors)?;
             index.checked_add(1)
         })
