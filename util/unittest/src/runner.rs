@@ -36,6 +36,19 @@ fn get_tests() -> Vec<TestDescriptor> {
     let start = &raw const __unittest_start;
     let end = (&raw const __unittest_end).addr();
     let descriptor_size = mem::size_of::<TestDescriptor>();
+    if cfg!(miri) {
+        // KMiri has no ELF text or rodata ranges for the native slot scan.
+        let bytes = end - start.addr();
+        assert!(bytes.is_multiple_of(descriptor_size));
+        let base = start.cast::<TestDescriptor>();
+        assert!(base.is_aligned());
+        // SAFETY: Only TestDescriptor statics populate .unittest. KMiri places
+        // them in one immutable array with no padding between descriptors.
+        let tests = unsafe { core::slice::from_raw_parts(base, bytes / descriptor_size) };
+        assert!(tests.iter().all(|test| test.magic == TestDescriptor::MAGIC));
+        return tests.to_vec();
+    }
+
     let mut tests = Vec::new();
     let mut cursor = start as usize;
 
