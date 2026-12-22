@@ -7,6 +7,7 @@
 mod cache;
 mod cpu;
 mod hypercall;
+#[cfg_attr(all(miri, target_os = "none"), path = "../kmiri/irq.rs")]
 mod irq;
 mod mmu;
 mod rng;

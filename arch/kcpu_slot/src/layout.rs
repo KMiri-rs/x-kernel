@@ -4,7 +4,7 @@
 
 use core::{
     fmt,
-    ptr::{self, NonNull},
+    ptr::NonNull,
     sync::atomic::{AtomicU8, Ordering},
 };
 
@@ -65,7 +65,14 @@ impl fmt::Display for CpuInitError {
 // register-addressed path is instantiated. `.cpu_slot.template` owns VMA 0
 // after the migration removed the old `.percpu` section.
 #[cfg(target_arch = "x86_64")]
-#[unsafe(link_section = ".cpu_slot.template")]
+#[cfg_attr(
+    all(miri, target_os = "none", target_arch = "x86_64"),
+    unsafe(link_section = ".cpu_local")
+)]
+#[cfg_attr(
+    not(all(miri, target_os = "none", target_arch = "x86_64")),
+    unsafe(link_section = ".cpu_slot.template")
+)]
 #[used]
 pub(crate) static CPU_SLOT_SELF_PTR: usize = 0;
 
@@ -73,6 +80,11 @@ pub(crate) static CPU_SLOT_SELF_PTR: usize = 0;
 unsafe extern "C" {
     static _cpu_slot_template_lma_start: u8;
     static _cpu_slot_template_size: u8;
+    // The KMiri entry reserves the BSP copy immediately after the image.
+    #[cfg_attr(
+        all(miri, target_os = "none", target_arch = "x86_64"),
+        link_name = "__kernel_end"
+    )]
     static _cpu_slot_area_start: u8;
 }
 
@@ -81,12 +93,23 @@ unsafe extern "C" {
 #[cfg(test)]
 #[unsafe(no_mangle)]
 static _cpu_slot_template_lma_start: u8 = 0;
+#[cfg(not(all(miri, target_os = "none", target_arch = "x86_64")))]
 pub(crate) fn template_start() -> usize {
     &raw const _cpu_slot_template_lma_start as usize
 }
 
 /// Returns the linker-computed template size.
-#[cfg(not(test))]
+#[cfg(all(miri, not(test), target_os = "none", target_arch = "x86_64"))]
+pub fn template_size() -> usize {
+    unsafe extern "C" {
+        fn __cpu_local_start();
+        fn __cpu_local_end();
+    }
+    __cpu_local_end as *const () as usize - __cpu_local_start as *const () as usize
+}
+
+#[cfg(not(any(test, all(miri, target_os = "none", target_arch = "x86_64"))))]
+/// Returns the linker-computed template size.
 pub fn template_size() -> usize {
     crate::__cpu_slot_symbol_offset!(_cpu_slot_template_size)
 }
@@ -209,9 +232,17 @@ pub unsafe fn begin_cpu_init(cpu: CpuId) -> Result<BootCpuToken, CpuInitError> {
     let base = NonNull::new(cpu_area_base(cpu_index) as *mut u8)
         .expect("linker supplied a null CPU slot area");
     let size = template_size();
+    #[cfg(all(miri, target_os = "none", target_arch = "x86_64"))]
+    // SAFETY: bring-up exclusively owns this CPU's reserved, page-aligned area.
+    unsafe {
+        crate::arch::imp::copy_template(base.as_ptr(), size)
+    };
+    #[cfg(not(all(miri, target_os = "none", target_arch = "x86_64")))]
     // SAFETY: The caller owns the bounded linker-reserved area exclusively;
     // the linker template is readable, equally sized, and non-overlapping.
-    unsafe { ptr::copy_nonoverlapping(template_start() as *const u8, base.as_ptr(), size) };
+    unsafe {
+        core::ptr::copy_nonoverlapping(template_start() as *const u8, base.as_ptr(), size)
+    };
     #[cfg(not(test))]
     // SAFETY: The copied area is initialized, belongs to the calling CPU, and
     // remains reserved for the lifetime of the kernel image.

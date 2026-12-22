@@ -9,6 +9,13 @@ macro_rules! __cpu_slot_symbol_offset {
     ($symbol:path) => {{
         let value: usize;
         cfg_select! {
+            all(miri, target_os = "none", target_arch = "x86_64") => {
+                // KMiri assigns a virtual address to each template, not a VMA-zero offset.
+                unsafe extern "C" {
+                    fn __cpu_local_start();
+                }
+                value = &raw const $symbol as usize - __cpu_local_start as *const () as usize;
+            }
             target_arch = "x86_64" => {
                 // SAFETY: This only materializes the link-time offset; it does
                 // not create a reference to the VMA-zero template symbol.
@@ -79,7 +86,8 @@ macro_rules! cpu_slot {
             unsafe impl<T: $crate::StaticSlotValue> Sync for Template<T> {}
 
             #[used]
-            #[unsafe(link_section = ".cpu_slot.template")]
+            #[cfg_attr(all(miri, target_os = "none", target_arch = "x86_64"), unsafe(link_section = ".cpu_local"))]
+            #[cfg_attr(not(all(miri, target_os = "none", target_arch = "x86_64")), unsafe(link_section = ".cpu_slot.template"))]
             pub static TEMPLATE: Template<$ty> = Template(::core::cell::UnsafeCell::new(
                 $value,
             ));
@@ -116,7 +124,8 @@ macro_rules! cpu_slot_cell {
             unsafe impl<T: $crate::StaticSlotValue> Sync for Template<T> {}
 
             #[used]
-            #[unsafe(link_section = ".cpu_slot.template")]
+            #[cfg_attr(all(miri, target_os = "none", target_arch = "x86_64"), unsafe(link_section = ".cpu_local"))]
+            #[cfg_attr(not(all(miri, target_os = "none", target_arch = "x86_64")), unsafe(link_section = ".cpu_slot.template"))]
             pub static TEMPLATE: Template<$ty> = Template(::core::cell::UnsafeCell::new(
                 $value,
             ));
@@ -149,7 +158,8 @@ macro_rules! cpu_slot_cell_with_template {
             unsafe impl<T> Sync for Template<T> {}
 
             #[used]
-            #[unsafe(link_section = ".cpu_slot.template")]
+            #[cfg_attr(all(miri, target_os = "none", target_arch = "x86_64"), unsafe(link_section = ".cpu_local"))]
+            #[cfg_attr(not(all(miri, target_os = "none", target_arch = "x86_64")), unsafe(link_section = ".cpu_slot.template"))]
             pub static TEMPLATE: Template<$ty> = Template(::core::cell::UnsafeCell::new($value));
 
             #[inline]

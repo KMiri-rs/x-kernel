@@ -543,3 +543,13 @@ inventories. The former local-inventory exhaustion fixtures and runtime
 local-table/local-allocator handoff fixture are removed rather than adding a
 metadata override or exhausting kernel-global inventory for a test. Pure buddy
 algorithm cases run in the host process with one published table.
+
+## KMiri allocation lifetimes
+
+On the [x86_64 KMiri test path](../../../boot/kmiri/README.md), page ownership
+begins when the allocator hands pages to its caller. A cache refill alone
+does not create a live caller allocation. Each returned range becomes a
+typed pool. Returning pages ends that range before a cache or the buddy
+can reuse it. A slab object gets its own pointer and requested layout on
+delivery, and returns to the pool before cache insertion. DMA32 allocation
+records CPU ownership only. Device access requires a separate DMA mapping.

@@ -152,3 +152,10 @@ This is a foundation toward SLUB-style slab lifecycle management. Per-node
 lists, CPU-local current slabs, pressure-driven cache draining, variable-order
 fallback and descriptor storage in resident physical metadata remain outside
 this change.
+
+## KMiri buddy inventory
+
+The [KMiri allocator entry](../../../boot/kmiri/README.md) registers the first
+page of a free chunk before the intrusive node is written. Removing the node
+or retiring its region releases that page in the interpreter. The remaining
+free pages and the page addresses cached by the PCP hold no live nodes.

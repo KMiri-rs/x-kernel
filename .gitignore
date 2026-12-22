@@ -69,3 +69,6 @@ CLAUDE.md
 
 # Local validation and scratch data; keep on disk but never track.
 /.scratch/
+
+# Local KMiri debugger output
+/miri_debugger.log

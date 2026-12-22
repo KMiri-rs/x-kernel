@@ -39,7 +39,7 @@ klazy.workspace = true
 raw-cpuid.workspace = true
 lazyinit = "0.2"
 x86 = "0.52"
-x86_64 = { workspace = true }
+x86_64 = { workspace = true, features = ["nightly"] }
 
 [target.'cfg(target_arch = "aarch64")'.dependencies]
 aarch64-cpu.workspace = true

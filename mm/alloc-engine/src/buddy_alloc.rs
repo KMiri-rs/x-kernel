@@ -15,6 +15,10 @@ use page_meta::{PageMeta, ReferenceState};
 
 use crate::{AllocError, AllocResult};
 
+#[cfg(all(miri, target_os = "none", target_arch = "x86_64"))]
+#[path = "kmiri.rs"]
+mod kmiri;
+
 /// Maximum buddy order. With 4 KiB pages this gives 2^20 × 4 KiB = 4 GiB blocks.
 const MAX_ORDER: usize = 20;
 
@@ -58,6 +62,8 @@ impl<const PAGE_SIZE: usize> Drop for Region<PAGE_SIZE> {
                 // SAFETY: exclusive teardown ends this region's inventory;
                 // only heads still owned by this region are cleared.
                 unsafe { meta.set_buddy_free_head(false) };
+                #[cfg(all(miri, target_os = "none", target_arch = "x86_64"))]
+                kmiri::unlink(self.physical_start + page * PAGE_SIZE);
             }
         }
         // Free chunks belong to the caller's memory, not to this Region, so
@@ -121,6 +127,8 @@ impl<const PAGE_SIZE: usize> Region<PAGE_SIZE> {
                 <= self.physical_start + self.total_pages * PAGE_SIZE
         );
         debug_assert!(!Self::page_meta(addr).is_buddy_free_head());
+        #[cfg(all(miri, target_os = "none", target_arch = "x86_64"))]
+        kmiri::link(addr, self.node(addr).cast());
         // SAFETY: The allocator exclusively owns this aligned, free chunk.
         // add_region validates that one page holds a FreeNode. The freshly
         // initialized node stays at this address until removed from this list,
@@ -156,6 +164,8 @@ impl<const PAGE_SIZE: usize> Region<PAGE_SIZE> {
         // SAFETY: the owned free node has been removed under exclusive access;
         // clear its membership before handing any part to another owner.
         unsafe { Self::page_meta(addr).set_buddy_free_head(false) };
+        #[cfg(all(miri, target_os = "none", target_arch = "x86_64"))]
+        kmiri::unlink(addr);
         self.free_pages -= order_pages(order);
     }
 
@@ -165,6 +175,8 @@ impl<const PAGE_SIZE: usize> Region<PAGE_SIZE> {
         // SAFETY: the owned free node has been removed under exclusive access;
         // clear its membership before handing any part to another owner.
         unsafe { Self::page_meta(addr).set_buddy_free_head(false) };
+        #[cfg(all(miri, target_os = "none", target_arch = "x86_64"))]
+        kmiri::unlink(addr);
         self.free_pages -= order_pages(order);
         Some(addr)
     }
