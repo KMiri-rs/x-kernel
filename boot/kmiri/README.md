@@ -25,10 +25,12 @@ under `target/kmiri-tools`. Set `KMIRI_BIN_DIR` to an absolute directory
 containing a matching fork's `miri` and `cargo-miri` to reuse them.
 Cargo Miri prepares its own target sysroot. Leave `MIRI_SYSROOT` unset.
 
-A successful run prints `8 kalloc tests passed` and
-`X-Kernel KMiri allocator OK` and returns zero. The entry resolves each
-selected test exactly once in the typed `.unittest` array and calls the
-original descriptor. Missing, duplicate, ignored and failing tests fail the run.
+After the allocator probes, `unittest::test_run()` runs all tests registered
+in the boot binary's `.unittest` array. Only linked crates and enabled
+features contribute tests. The runner reports failures, ignored tests and
+totals over the boot UART. A successful run has at least one pass and no
+failures, prints `X-Kernel KMiri unit tests OK` and returns zero.
+
 The separate `uaf` invocation **must exit nonzero** with a freed-pointer
 diagnostic at `ptr.read_volatile()` in `check_heap`. It deliberately reads
 a freed slab object before the cache can reuse its slot.

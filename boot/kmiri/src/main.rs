@@ -63,9 +63,16 @@ fn miri_start(_: isize, _: *const *const u8) -> isize {
     init_memory();
     check_pages();
     check_heap();
-    run_allocator_tests();
-    bootln!("X-Kernel KMiri allocator OK");
+    unittest::set_printer(print_unittest);
+    let stats = unittest::test_run();
+    assert_eq!(stats.failed, 0, "x-kernel unit tests failed");
+    assert!(stats.passed > 0, "no x-kernel unit tests passed");
+    bootln!("X-Kernel KMiri unit tests OK");
     0
+}
+
+fn print_unittest(args: core::fmt::Arguments<'_>) {
+    bootln!("{args}");
 }
 
 fn init_memory() {
@@ -163,45 +170,4 @@ fn check_heap() {
     allocator.dealloc(reused, layout);
     assert_eq!(allocator.usages().get(UsageKind::RustHeap), 0);
     bootln!("slab reuse OK");
-}
-
-fn run_allocator_tests() {
-    use unittest::{TestDescriptor, TestResult, Testable};
-    unsafe extern "C" {
-        static __unittest_start: u8;
-        static __unittest_end: u8;
-    }
-
-    const SELECTED: &[&str] = &[
-        "global_buddy_tracks_only_free_heads_in_resident_metadata",
-        "physical_inventory_does_not_reserve_a_second_bitmap",
-        "test_refill_fills_cache",
-        "test_refill_returns_rounding_slack",
-        "exact_range_clones_only_selected_pages_and_releases_the_rest",
-        "compound_split_preserves_failed_owner_and_cleans_unconsumed_children",
-        "test_cached_objects_keep_slab_backing_live_until_drained",
-        "test_non_slab_layouts_use_matching_page_allocation_and_release",
-    ];
-    let start = &raw const __unittest_start;
-    let bytes = (&raw const __unittest_end).addr() - start.addr();
-    let size = size_of::<TestDescriptor>();
-    assert!(bytes.is_multiple_of(size) && bytes > 0);
-    assert!(start.cast::<TestDescriptor>().is_aligned());
-    // SAFETY: KMiri collects the homogeneous .unittest statics in one immutable,
-    // aligned array whose bounds are supplied by the machine description.
-    let tests =
-        unsafe { core::slice::from_raw_parts(start.cast::<TestDescriptor>(), bytes / size) };
-    for &name in SELECTED {
-        let mut matches = tests
-            .iter()
-            .filter(|t| t.module.starts_with("kalloc::") && t.name == name);
-        let test = matches
-            .next()
-            .unwrap_or_else(|| panic!("missing kalloc test {name}"));
-        assert!(matches.next().is_none());
-        assert_eq!(test.magic, TestDescriptor::MAGIC);
-        assert_eq!(test.run(), TestResult::Ok);
-        bootln!("ok {}::{}", test.module, name);
-    }
-    bootln!("{} kalloc tests passed", SELECTED.len());
 }
