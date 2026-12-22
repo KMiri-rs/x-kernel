@@ -12,7 +12,7 @@ use core::{
     cell::UnsafeCell,
     fmt::{Arguments, Write},
     hint::spin_loop,
-    sync::atomic::{AtomicBool, AtomicUsize, Ordering},
+    sync::atomic::{AtomicBool, AtomicPtr, Ordering},
 };
 
 use super::TestResult;
@@ -23,7 +23,7 @@ use super::TestResult;
 /// `ktest_println!`, which would recurse through the registered printer.
 pub type UnittestPrintFn = for<'a> fn(Arguments<'a>);
 
-static UNITTEST_PRINTER: AtomicUsize = AtomicUsize::new(0);
+static UNITTEST_PRINTER: AtomicPtr<()> = AtomicPtr::new(core::ptr::null_mut());
 
 #[doc(hidden)]
 pub fn __print_unittest(args: Arguments<'_>) {
@@ -131,20 +131,18 @@ static USER_TEST_EXECUTOR: TestExecutorSlot<UserTestExecutor> = TestExecutorSlot
 /// made before a printer is registered produce no output, so callers should
 /// register it before starting tests.
 pub fn set_printer(printer_fn: UnittestPrintFn) {
-    UNITTEST_PRINTER.store(printer_fn as usize, Ordering::Release);
+    UNITTEST_PRINTER.store(printer_fn as *mut (), Ordering::Release);
 }
 
 fn unittest_printer() -> Option<UnittestPrintFn> {
-    let printer_addr = UNITTEST_PRINTER.load(Ordering::Acquire);
-    if printer_addr == 0 {
+    let printer_ptr = UNITTEST_PRINTER.load(Ordering::Acquire);
+    if printer_ptr.is_null() {
         return None;
     }
 
-    // SAFETY: `UNITTEST_PRINTER` is private and is only written by
-    // `set_printer`, which stores a valid `UnittestPrintFn` address. Zero is
-    // handled above, and all supported targets represent function pointers in
-    // one `usize`.
-    Some(unsafe { core::mem::transmute::<usize, UnittestPrintFn>(printer_addr) })
+    // SAFETY: Only set_printer writes non-null values, always by casting a
+    // UnittestPrintFn to a pointer of the same size, preserving provenance.
+    Some(unsafe { core::mem::transmute::<*mut (), UnittestPrintFn>(printer_ptr) })
 }
 
 #[repr(u8)]
