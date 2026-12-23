@@ -316,14 +316,31 @@ impl TestRunner {
     }
 
     pub fn run_test(&mut self, test: &TestDescriptor) -> TestResult {
+        self.run_test_with_progress(test, None)
+    }
+
+    fn run_test_with_progress(
+        &mut self,
+        test: &TestDescriptor,
+        progress: Option<(usize, usize)>,
+    ) -> TestResult {
         self.output.clear();
 
-        // Print test start information with module path
-        self.output.write_best_effort(format_args!(
-            "  Running test: {}:{}",
-            test.module(),
-            test.name()
-        ));
+        if let Some((completed, total)) = progress {
+            self.output.write_best_effort(format_args!(
+                "  Tests {completed}/{total} complete; running {}/{}: {}::{}",
+                completed + 1,
+                total,
+                test.module(),
+                test.name()
+            ));
+        } else {
+            self.output.write_best_effort(format_args!(
+                "  Running test: {}:{}",
+                test.module(),
+                test.name()
+            ));
+        }
         crate::ktest_println!("{}", self.output.as_str());
 
         // Run the test
@@ -368,8 +385,8 @@ impl TestRunner {
         crate::ktest_println!("--------------------------------");
         crate::ktest_println!("Starting unit tests [{}]...", name);
 
-        for test in tests {
-            self.run_test(test);
+        for (completed, test) in tests.iter().enumerate() {
+            self.run_test_with_progress(test, Some((completed, tests.len())));
         }
 
         // Print final statistics
@@ -390,11 +407,21 @@ impl TestRunner {
     ) {
         self.stats = TestStats::new();
         let mut saw_failure = false;
+        let total = grouped.values().map(Vec::len).sum::<usize>();
+        let mut completed = 0;
 
         for (module, tests) in grouped {
             let mut module_failures = Vec::new();
             for test in tests {
+                crate::ktest_println!(
+                    "  Tests {completed}/{total} complete; running {}/{}: {}::{}",
+                    completed + 1,
+                    total,
+                    module,
+                    test.name()
+                );
                 let result = test.run();
+                completed += 1;
                 self.stats.add_result(result);
                 if !result.is_ok() {
                     module_failures.push((test, result));
