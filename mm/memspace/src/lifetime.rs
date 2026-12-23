@@ -29,7 +29,7 @@ impl MmUserLifetime {
 
     fn acquire_user(&self) -> bool {
         self.state
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |state| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |state| {
                 if state & Self::TORN_DOWN != 0 || state == Self::USER_MASK {
                     None
                 } else {
@@ -42,7 +42,7 @@ impl MmUserLifetime {
     fn release_user(&self) -> bool {
         let old = self
             .state
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |users| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |users| {
                 let count = users & Self::USER_MASK;
                 debug_assert!(count > 0, "mm user count underflow");
                 if count == 0 {

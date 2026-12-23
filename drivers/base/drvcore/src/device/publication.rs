@@ -27,7 +27,7 @@ impl PublicationId {
     /// publish step fails.
     pub fn allocate() -> DriverResult<Self> {
         let id = NEXT_PUBLICATION_ID
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
                 current.checked_add(1)
             })
             .map_err(|_| DriverError::ResourceBusy)?;

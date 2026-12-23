@@ -92,3 +92,12 @@ Remaining extensions:
 
 - Fill in the IRQ/trap context and scheduler pinned context implementations according to the `CpuLocalGuard` contract.
 - The atomic `load/store/add/bit*` fast paths of `CpuSlotCell` are to be supplied by the concrete architecture modules.
+
+## KMiri x86_64
+
+The [single-BSP entry](../../../boot/kmiri/README.md) uses the interpreter's
+`.cpu_local` template addresses relative to `__cpu_local_start`. The copy
+primitive preserves each slot's independent Rust allocation. The BSP installs
+its self-pointer and IA32_GS_BASE before publishing the area. Scalar operations
+use the existing IRQ-masked fallback so each update is indivisible with
+respect to local maskable interrupts.

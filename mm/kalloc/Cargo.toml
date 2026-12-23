@@ -3,7 +3,6 @@ name = "kalloc"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-homepage.workspace = true
 
 [features]
 default = []

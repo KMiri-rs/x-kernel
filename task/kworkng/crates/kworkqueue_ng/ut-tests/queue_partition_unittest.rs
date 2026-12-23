@@ -515,17 +515,17 @@ fn selection_preserves_blocked_successor_position() {
     let order = AtomicUsize::new(0);
     let first = pin!(Work::with_callback(|| {
         order
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| Some(n * 10 + 1))
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| Some(n * 10 + 1))
             .unwrap();
     }));
     let second = pin!(Work::with_callback(|| {
         order
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| Some(n * 10 + 2))
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| Some(n * 10 + 2))
             .unwrap();
     }));
     let third = pin!(Work::with_callback(|| {
         order
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| Some(n * 10 + 3))
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| Some(n * 10 + 3))
             .unwrap();
     }));
     // SAFETY: first stays pinned through both of its executions below.

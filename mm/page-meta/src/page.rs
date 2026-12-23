@@ -300,7 +300,7 @@ impl PageMeta {
     pub unsafe fn clone_reference(&self) -> Result<(), PageMetaError> {
         debug_assert_eq!(self.head_offset_pages.load(Ordering::Relaxed), 0);
         self.references
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |references| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |references| {
                 (1..MAX_REFERENCES)
                     .contains(&references)
                     .then(|| references + 1)

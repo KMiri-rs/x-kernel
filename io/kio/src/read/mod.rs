@@ -57,7 +57,7 @@ pub fn default_read_exact<R: Read + ?Sized>(this: &mut R, mut buf: &mut [u8]) ->
 /// # Panics
 ///
 /// Panics if the callback reports more bytes than the cursor capacity.
-pub fn default_read_buf<F>(read: F, mut cursor: BorrowedCursor<'_>) -> Result<()>
+pub fn default_read_buf<F>(read: F, mut cursor: BorrowedCursor<'_, u8>) -> Result<()>
 where
     F: FnOnce(&mut [u8]) -> Result<usize>,
 {
@@ -88,7 +88,7 @@ where
 /// read without progress, and forwards other read errors. Filled bytes remain.
 pub fn default_read_buf_exact<R: Read + ?Sized>(
     this: &mut R,
-    mut cursor: BorrowedCursor<'_>,
+    mut cursor: BorrowedCursor<'_, u8>,
 ) -> Result<()> {
     while cursor.capacity() > 0 {
         let prev_written = cursor.written();
@@ -181,7 +181,7 @@ pub fn default_read_to_end<R: Read + ?Sized>(
         let mut spare = buf.spare_capacity_mut();
         let buf_len = spare.len().min(max_read_size);
         spare = &mut spare[..buf_len];
-        let mut read_buf: BorrowedBuf<'_> = spare.into();
+        let mut read_buf: BorrowedBuf<'_, u8> = spare.into();
 
         #[cfg(borrowedbuf_init)]
         // SAFETY: These bytes were initialized but not filled in the previous loop
@@ -348,7 +348,7 @@ pub trait Read {
     ///
     /// Forwards [`Read::read`] errors in the default implementation, without retry.
     /// Overrides may append initialized bytes before returning an error.
-    fn read_buf(&mut self, buf: BorrowedCursor<'_>) -> Result<()> {
+    fn read_buf(&mut self, buf: BorrowedCursor<'_, u8>) -> Result<()> {
         default_read_buf(|b| self.read(b), buf)
     }
 
@@ -358,7 +358,7 @@ pub trait Read {
     ///
     /// Returns [`Error::UnexpectedEof`] when a successful read makes no progress,
     /// or forwards non-interruption read errors. Already filled bytes remain.
-    fn read_buf_exact(&mut self, cursor: BorrowedCursor<'_>) -> Result<()> {
+    fn read_buf_exact(&mut self, cursor: BorrowedCursor<'_, u8>) -> Result<()> {
         default_read_buf_exact(self, cursor)
     }
 

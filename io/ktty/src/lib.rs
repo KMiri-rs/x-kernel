@@ -5,6 +5,7 @@
 //! TTY subsystem and terminal line discipline.
 
 #![no_std]
+#![recursion_limit = "256"]
 
 #[macro_use]
 extern crate klogger;

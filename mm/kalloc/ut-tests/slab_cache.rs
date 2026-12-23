@@ -36,11 +36,14 @@ impl BaseAllocator for FakeAllocator {
 impl ByteAllocator for FakeAllocator {
     fn allocate(&mut self, layout: Layout) -> AllocResult<NonNull<u8>> {
         assert_eq!(layout, Layout::from_size_align(8, 8).unwrap());
-        let Some(slot) = self.storage.get_mut(self.next) else {
+        if self.next >= self.storage.len() {
             return Err(AllocError::NoMemory);
-        };
+        }
+        // Borrowing the whole slice again would invalidate earlier slots
+        // still held by the cache. The backing Vec never grows.
+        let slot = self.storage.as_mut_ptr().wrapping_add(self.next);
         self.next += 1;
-        Ok(NonNull::from(slot).cast())
+        NonNull::new(slot.cast()).ok_or(AllocError::NoMemory)
     }
 
     fn deallocate(&mut self, _ptr: NonNull<u8>, layout: Layout) {
@@ -88,7 +91,7 @@ fn test_refill_reaches_target() {
     let object = cache.refill(&mut allocator).unwrap();
     assert_eq!(cache.len, target - 1);
     assert_eq!(allocator.next, target);
-    assert_eq!(object, NonNull::from(&mut allocator.storage[0]).cast());
+    assert_eq!(object.as_ptr(), allocator.storage.as_mut_ptr().cast());
     assert!(allocator.next <= OBJECT_CACHE_BATCH_MAX_OBJECTS);
 }
 

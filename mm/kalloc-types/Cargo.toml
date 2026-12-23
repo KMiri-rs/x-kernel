@@ -3,7 +3,6 @@ name = "kalloc-types"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-homepage.workspace = true
 
 [features]
 intrusive-collections = ["dep:intrusive-collections"]

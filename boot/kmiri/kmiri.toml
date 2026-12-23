@@ -1,0 +1,27 @@
+# One BSP, the x86_64 linear map, 16 MiB KMiri image, 64 KiB slot copy
+# and 8 MiB of RAM for PageMeta and the buddy inventory.
+page_table = true
+kernel_code_in_linear_map = true
+cpu_local_size = 0x10000
+# Leave the top 64 KiB outside usable RAM for the interpreter.
+total_mem_size = 0x1820000
+
+[[memory_map]]
+base = 0
+len = 0x1810000
+kind = "usable"
+
+[irq]
+enabled = true
+enabled_at_start = false
+
+[smp]
+num_cpus = 1
+
+[[uart16550]]
+port_base = 0x3f8
+
+[[link_section]]
+name = ".unittest"
+start = "__unittest_start"
+end = "__unittest_end"

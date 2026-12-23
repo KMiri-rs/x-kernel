@@ -160,7 +160,7 @@ impl PidNamespace {
 
     fn allocate_nr(&self) -> KResult<u32> {
         self.next_nr
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |next| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |next| {
                 next.checked_add(1)
             })
             .map_err(|_overflowed| KError::WouldBlock)

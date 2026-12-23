@@ -193,7 +193,7 @@ macro_rules! impl_single_instr_fallback_load_store {
     )*};
 }
 
-#[cfg(not(target_arch = "x86_64"))]
+#[cfg(any(not(target_arch = "x86_64"), all(miri, target_os = "none")))]
 pub(crate) use impl_single_instr_fallback_arith;
-#[cfg(not(target_arch = "x86_64"))]
+#[cfg(any(not(target_arch = "x86_64"), all(miri, target_os = "none")))]
 pub(crate) use impl_single_instr_fallback_load_store;

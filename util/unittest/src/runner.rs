@@ -32,14 +32,25 @@ unsafe extern "C" {
 /// This relies on the linker script defining `__unittest_start` and
 /// `__unittest_end` symbols that bracket the `.unittest` section.
 fn get_tests() -> Vec<TestDescriptor> {
-    // SAFETY: the linker script defines these symbols as the byte bounds of
-    // the retained `.unittest` section.
-    let start = unsafe { &__unittest_start as *const u8 as usize };
-    // SAFETY: see the `__unittest_start` access above.
-    let end = unsafe { &__unittest_end as *const u8 as usize };
+    // The end symbol is one past the section. Only take its address.
+    let start = &raw const __unittest_start;
+    let end = (&raw const __unittest_end).addr();
     let descriptor_size = mem::size_of::<TestDescriptor>();
+    if cfg!(miri) {
+        // KMiri has no ELF text or rodata ranges for the native slot scan.
+        let bytes = end - start.addr();
+        assert!(bytes.is_multiple_of(descriptor_size));
+        let base = start.cast::<TestDescriptor>();
+        assert!(base.is_aligned());
+        // SAFETY: Only TestDescriptor statics populate .unittest. KMiri places
+        // them in one immutable array with no padding between descriptors.
+        let tests = unsafe { core::slice::from_raw_parts(base, bytes / descriptor_size) };
+        assert!(tests.iter().all(|test| test.magic == TestDescriptor::MAGIC));
+        return tests.to_vec();
+    }
+
     let mut tests = Vec::new();
-    let mut cursor = start;
+    let mut cursor = start as usize;
 
     while cursor + descriptor_size <= end {
         if is_valid_descriptor_slot(cursor) {

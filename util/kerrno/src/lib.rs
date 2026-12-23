@@ -776,7 +776,7 @@ macro_rules! k_err {
 #[macro_export]
 macro_rules! k_bail {
     ($($t:tt)*) => {
-        return $crate::k_err!($($t)*);
+        return $crate::k_err!($($t)*)
     };
 }
 

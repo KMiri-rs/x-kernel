@@ -5,7 +5,6 @@ description = "TEE Crypto Crate."
 edition = "2024"
 authors.workspace = true
 license.workspace = true
-homepage.workspace = true
 repository.workspace = true
 documentation.workspace = true
 

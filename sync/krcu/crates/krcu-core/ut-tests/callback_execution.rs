@@ -16,7 +16,7 @@ fn execute(queue: &CallbackQueue, budget: usize) -> usize {
 fn submit_ordered(queue: &CallbackQueue, order: &Arc<AtomicUsize>, id: usize) {
     let order = order.clone();
     let node = Fixture::prepare(move || {
-        let _ = order.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |old| {
+        let _ = order.try_update(Ordering::Relaxed, Ordering::Relaxed, |old| {
             Some(old * 10 + id)
         });
     });

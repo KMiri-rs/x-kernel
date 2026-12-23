@@ -57,7 +57,7 @@ impl TestMemory {
         initialize_metadata();
         let alignment = pages.next_power_of_two() * PAGE;
         let previous = NEXT_PHYSICAL
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |next| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |next| {
                 let start = next.checked_add(alignment - 1)? & !(alignment - 1);
                 let end = start.checked_add(pages * PAGE)?;
                 (end <= INVENTORY_END.load(Ordering::Relaxed)).then_some(end)

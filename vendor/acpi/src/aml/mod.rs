@@ -332,8 +332,8 @@ where
              * owned.
              */
             let mut new_value = global_lock;
-            new_value.set_bit(0, is_owned);
-            new_value.set_bit(1, true);
+            bit_field::BitField::set_bit(&mut new_value, 0, is_owned);
+            bit_field::BitField::set_bit(&mut new_value, 1, true);
 
             if facs
                 .global_lock
@@ -362,8 +362,8 @@ where
             let global_lock = facs.global_lock.load(Ordering::Relaxed);
             let is_pending = global_lock.get_bit(0);
             let mut new_value = global_lock;
-            new_value.set_bit(0, false);
-            new_value.set_bit(1, false);
+            bit_field::BitField::set_bit(&mut new_value, 0, false);
+            bit_field::BitField::set_bit(&mut new_value, 1, false);
 
             if facs
                 .global_lock

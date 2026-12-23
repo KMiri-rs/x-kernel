@@ -1338,7 +1338,7 @@ impl VfsFile {
         // A racing F_SETFL must be checked against the status word this CAS
         // actually replaces. Release publication pairs with the write snapshot.
         self.flags
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |current| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |current| {
                 let next = (replacement.bits() & mask.bits()) | (current & !mask.bits());
                 if (current ^ next) & OpenFlags::APPEND.bits() != 0
                     && self.inode().flags().contains(NodeFlags::APPEND_ONLY)
@@ -1746,7 +1746,7 @@ impl VfsFile {
         // The closure always returns Some; callers need only the updated flags.
         let _ = self
             .flags
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |current| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |current| {
                 Some((flags & mask) | (current & !mask))
             });
     }

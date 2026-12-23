@@ -109,6 +109,10 @@ unsafe impl Allocator for IdentityAllocator {
     }
 }
 
+// SAFETY: Cloning retains the same permanent allocator backend and allocation
+// token. Every copy therefore deallocates through the same authority and layout.
+unsafe impl core::alloc::AllocatorClone for IdentityAllocator {}
+
 pub(crate) fn identity_allocator() -> IdentityAllocator {
     IdentityAllocator {
         memory: IDENTITY_MEMORY

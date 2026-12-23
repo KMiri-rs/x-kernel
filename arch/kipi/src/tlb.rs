@@ -178,7 +178,7 @@ impl ShootdownRequestSlot {
         )]
         let previous = self
             .next_seq
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
                 Some(RequestSeq::next_after(current).get())
             })
             .expect("fetch_update closure always returns Some");

@@ -12,6 +12,7 @@
 
 cfg_select! {
     target_arch = "x86_64" => {
+        #[cfg_attr(all(miri, target_os = "none"), path = "kmiri.rs")]
         pub(crate) mod x86_64;
         pub(crate) use self::x86_64 as imp;
     }

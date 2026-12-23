@@ -5,7 +5,8 @@
 //! Device filesystem (devfs) implementation.
 
 #![no_std]
-#![feature(bstr)]
+#![feature(byte_str)]
+#![recursion_limit = "256"]
 
 #[macro_use]
 extern crate klogger;

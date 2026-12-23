@@ -84,7 +84,6 @@ edition = "2024"
 license = "Apache-2.0"
 
 authors = ["KylinSoft Co., Ltd. <https://www.kylinos.cn/>"]
-homepage = "https://gitee.com/openkylin/x-kernel"
 repository = "https://gitee.com/openkylin/x-kernel"
 documentation = "https://gitee.com/openkylin/x-kernel"
 keywords = ["kylin-x-kernel", "kernel"]
@@ -371,7 +370,6 @@ crate_interface = { version = "0.3", features = ["weak_default"] }
 enum_dispatch = "0.3"
 etherparse = { version = "0.20.2", default-features = false }
 event-listener = { version = "=5.4.1", default-features = false }
-extern-trait = "0.2"
 fatfs = { version = "0.1.0-pre.0", default-features = false, package = "axfatfs" }
 hashbrown = "0.16"
 lazyinit = "0.2"
@@ -403,8 +401,8 @@ smccc = "0.2.3"
 strum = { version = "0.27", default-features = false, features = ["derive"] }
 syn = { version = "2.0", features = ["full"] }
 virtio-drivers = { version = "=0.13.5", default-features = false, package = "kvirtiodrivers" }
-# Pinned: 0.15.5's `nightly`->`step_trait` (pulled in by `x2apic`) needs Step methods absent from rustc 1.95.0; bump after nightly-2026-07-10+.
-x86_64 = { version = "=0.15.4", features = ["instructions"] }
+# x86_64 0.15.5 provides the expanded `Step` implementation required by newer nightlies.
+x86_64 = { version = "=0.15.5", default-features = false, features = ["instructions", "abi_x86_interrupt", "asm_const", "const_fn"] }
 raw-cpuid = { version = "11.6", default-features = false }
 ktracepoint = "0.5"
 static-keys = "0.8"

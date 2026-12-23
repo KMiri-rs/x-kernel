@@ -290,7 +290,7 @@ fn maybe_allow_unready_hardware_retry() {
         HW_ENABLE_ATTEMPTED.store(false, Ordering::Release);
     } else {
         let previous = UNREADY_HW_RETRY_DELAY
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |remaining| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |remaining| {
                 remaining.checked_sub(1)
             })
             .unwrap_or(remaining);

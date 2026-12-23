@@ -246,7 +246,7 @@ fn repeated_captures_merge_the_successor_segment_in_submission_order() {
     for id in 1..=3 {
         let order = order.clone();
         let node = Fixture::prepare(move || {
-            let _ = order.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |old| {
+            let _ = order.try_update(Ordering::Relaxed, Ordering::Relaxed, |old| {
                 Some(old * 10 + id)
             });
         });

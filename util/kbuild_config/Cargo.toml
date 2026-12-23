@@ -5,7 +5,6 @@ edition.workspace = true
 authors.workspace = true
 description = "Configuration for kbuild"
 license.workspace = true
-homepage.workspace = true
 repository.workspace = true
 documentation.workspace = true
 keywords = ["kbuild"]

@@ -5,7 +5,6 @@ edition.workspace = true
 authors.workspace = true
 description = "device drivers for x-kernel"
 license.workspace = true
-homepage.workspace = true
 repository.workspace = true
 documentation.workspace = true
 

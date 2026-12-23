@@ -1,0 +1,29 @@
+[package]
+name = "x-kernel-kmiri"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "x-kernel-kmiri"
+required-features = ["kmiri"]
+test = false
+bench = false
+
+[features]
+kmiri = ["kalloc/slab"]
+check-uaf = ["kmiri"]
+
+[dependencies]
+kalloc.workspace = true
+karch.workspace = true
+kaddr_layout.workspace = true
+kcpu_slot.workspace = true
+kernel_boot.workspace = true
+kplat.workspace = true
+memaddr.workspace = true
+page-meta.workspace = true
+unittest.workspace = true
+
+[lints]
+workspace = true

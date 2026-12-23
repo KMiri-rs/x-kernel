@@ -29,22 +29,19 @@ pub fn local_irq_enabled() -> bool {
     interrupts::are_enabled()
 }
 
-/// Deprecated: use [`enable_local_irq`] instead.
-#[deprecated(note = "Use `enable_local_irq` instead")]
+/// Compatibility alias for [`enable_local_irq`].
 #[inline]
 pub fn enable_irq() {
     enable_local_irq()
 }
 
-/// Deprecated: use [`disable_local_irq`] instead.
-#[deprecated(note = "Use `disable_local_irq` instead")]
+/// Compatibility alias for [`disable_local_irq`].
 #[inline]
 pub fn disable_irq() {
     disable_local_irq()
 }
 
-/// Deprecated: use [`local_irq_enabled`] instead.
-#[deprecated(note = "Use `local_irq_enabled` instead")]
+/// Compatibility alias for [`local_irq_enabled`].
 #[inline]
 pub fn irq_enabled() -> bool {
     local_irq_enabled()

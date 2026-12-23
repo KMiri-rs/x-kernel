@@ -551,13 +551,13 @@ fn charge_locked(node: &Arc<Memcg>, target: &Arc<Memcg>, bytes: u64, class: Char
         let charged = previous.saturating_add(bytes);
         let _ = node
             .peak
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |peak| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |peak| {
                 (charged > peak).then_some(charged)
             });
     }
     let _ = node
         .subtree_peak
-        .fetch_update(Ordering::AcqRel, Ordering::Acquire, |peak| {
+        .try_update(Ordering::AcqRel, Ordering::Acquire, |peak| {
             (charged_subtree > peak).then_some(charged_subtree)
         });
     // `low`/`high` are thresholds for a future reclaim path. This kernel has

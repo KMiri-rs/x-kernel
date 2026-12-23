@@ -115,7 +115,7 @@ impl BorrowedRequest<'_> {
         let request = unsafe { &*request };
         let _ = request
             .invoked
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
                 Some(value * 10)
             });
     }

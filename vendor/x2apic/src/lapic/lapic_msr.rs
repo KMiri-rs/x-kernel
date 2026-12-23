@@ -146,7 +146,7 @@ macro_rules! read {
             }
 
             pub unsafe fn [<$name _bit>](&self, bit: usize) -> bool {
-                self.$name().bit(bit)
+                bit::BitIndex::bit(&self.$name(), bit)
             }
 
             pub unsafe fn [<$name _bit_range>](
@@ -182,7 +182,7 @@ macro_rules! read_write {
             ) {
                 let mut reg_val = self.$name();
 
-                reg_val.set_bit(bit, val);
+                bit::BitIndex::set_bit(&mut reg_val, bit, val);
 
                 self.[<write_ $name>](reg_val);
             }
@@ -257,7 +257,7 @@ impl LocalApicRegisters {
     }
 
     pub unsafe fn base_bit(&self, bit: usize) -> bool {
-        self.base().bit(bit)
+        bit::BitIndex::bit(&self.base(), bit)
     }
 
     pub unsafe fn write_base(&self, value: u64) {
@@ -266,7 +266,7 @@ impl LocalApicRegisters {
 
     pub unsafe fn set_base_bit(&self, bit: usize, value: bool) {
         let mut base = self.base();
-        base.set_bit(bit, value);
+        bit::BitIndex::set_bit(&mut base, bit, value);
         self.write_base(base);
     }
 
@@ -275,7 +275,7 @@ impl LocalApicRegisters {
     }
 
     pub unsafe fn icr_bit(&self, bit: usize) -> bool {
-        self.icr().bit(bit)
+        bit::BitIndex::bit(&self.icr(), bit)
     }
 
     pub unsafe fn write_icr(&self, value: u64) {
@@ -292,7 +292,7 @@ impl LocalApicRegisters {
 
     pub unsafe fn set_icr_bit(&self, bit: usize, value: bool) {
         let mut icr = self.icr();
-        icr.set_bit(bit, value);
+        bit::BitIndex::set_bit(&mut icr, bit, value);
         self.write_icr(icr);
     }
 

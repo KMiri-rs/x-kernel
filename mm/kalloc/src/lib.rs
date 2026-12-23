@@ -51,6 +51,8 @@ fn kernel_virt_to_phys(vaddr: usize) -> usize {
 }
 
 unittest::path_mod_test!(mod buddy_metadata_tests, "../ut-tests/buddy_metadata.rs");
+#[cfg(all(miri, target_os = "none", target_arch = "x86_64"))]
+mod kmiri;
 mod page;
 mod pcp;
 #[cfg(feature = "slab")]
@@ -144,7 +146,7 @@ impl UsageCounters {
 
     fn alloc(&self, kind: UsageKind, size_bytes: usize) {
         self.allocated_bytes[kind as usize]
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
                 current.checked_add(size_bytes)
             })
             .expect("kalloc usage overflow");
@@ -154,7 +156,7 @@ impl UsageCounters {
         // Release publishes the allocation that must precede every valid
         // free. The snapshot acquires freed totals before reading allocations.
         self.freed_bytes[kind as usize]
-            .fetch_update(Ordering::Release, Ordering::Relaxed, |current| {
+            .try_update(Ordering::Release, Ordering::Relaxed, |current| {
                 current.checked_add(size_bytes)
             })
             .expect("kalloc freed usage overflow");
@@ -387,6 +389,8 @@ impl GlobalAllocator {
             };
             let object = self.alloc_from_percpu_slab(size_class)?;
             self.record_usage_alloc(UsageKind::RustHeap, layout.size());
+            #[cfg(all(miri, target_os = "none", target_arch = "x86_64"))]
+            let object = kmiri::object_born(object, layout);
             Ok(object)
         }
         #[cfg(not(feature = "slab"))]
@@ -396,6 +400,8 @@ impl GlobalAllocator {
             }
             let object = self.alloc_from_byte_allocator(layout)?;
             self.record_usage_alloc(UsageKind::RustHeap, layout.size());
+            #[cfg(all(miri, target_os = "none", target_arch = "x86_64"))]
+            let object = kmiri::object_born(object, layout);
             Ok(object)
         }
     }
@@ -535,7 +541,10 @@ impl GlobalAllocator {
         // alloc_pages skips usages for RustHeap; track it here.
         self.record_usage_alloc(UsageKind::RustHeap, pages_to_bytes(pages));
         // SAFETY: `addr` is non-null and properly aligned.
-        Ok(unsafe { NonNull::new_unchecked(addr as *mut u8) })
+        let object = unsafe { NonNull::new_unchecked(addr as *mut u8) };
+        #[cfg(all(miri, target_os = "none", target_arch = "x86_64"))]
+        let object = kmiri::object_born(object, layout);
+        Ok(object)
     }
 
     /// Gives back the allocated region to the byte allocator.
@@ -546,6 +555,8 @@ impl GlobalAllocator {
     ///
     /// [`alloc`]: GlobalAllocator::alloc
     pub fn dealloc(&self, ptr: NonNull<u8>, layout: Layout) {
+        #[cfg(all(miri, target_os = "none", target_arch = "x86_64"))]
+        let ptr = kmiri::object_died(ptr, layout);
         #[cfg(feature = "slab")]
         {
             if let Some(size_class) = alloc_engine::SizeClass::from_layout(layout) {
@@ -608,6 +619,8 @@ impl GlobalAllocator {
                 if !matches!(kind, UsageKind::RustHeap) {
                     self.record_usage_alloc(kind, pages_to_bytes(num_pages));
                 }
+                #[cfg(all(miri, target_os = "none", target_arch = "x86_64"))]
+                kmiri::pages_born(addr, num_pages);
                 return Ok(addr);
             }
             drop(local_owner);
@@ -625,6 +638,10 @@ impl GlobalAllocator {
             if result.is_ok() && !matches!(kind, UsageKind::RustHeap) {
                 self.record_usage_alloc(kind, pages_to_bytes(num_pages));
             }
+            #[cfg(all(miri, target_os = "none", target_arch = "x86_64"))]
+            if let Ok(addr) = result {
+                kmiri::pages_born(addr, num_pages);
+            }
             return result;
         }
 
@@ -633,6 +650,8 @@ impl GlobalAllocator {
         if !matches!(kind, UsageKind::RustHeap) {
             self.record_usage_alloc(kind, pages_to_bytes(num_pages));
         }
+        #[cfg(all(miri, target_os = "none", target_arch = "x86_64"))]
+        kmiri::pages_born(addr, num_pages);
         Ok(addr)
     }
 
@@ -665,6 +684,8 @@ impl GlobalAllocator {
         if !matches!(kind, UsageKind::RustHeap) {
             self.record_usage_alloc(kind, size);
         }
+        #[cfg(all(miri, target_os = "none", target_arch = "x86_64"))]
+        kmiri::pages_born(addr, num_pages);
         Ok(addr)
     }
 
@@ -689,6 +710,8 @@ impl GlobalAllocator {
         if kind != UsageKind::RustHeap {
             self.record_usage_alloc(kind, pages_to_bytes(num_pages));
         }
+        #[cfg(all(miri, target_os = "none", target_arch = "x86_64"))]
+        kmiri::pages_born(addr, num_pages);
         Ok(addr)
     }
 
@@ -711,6 +734,8 @@ impl GlobalAllocator {
     }
 
     fn release_pages_to_inventory(&self, va: usize, num_pages: usize) {
+        #[cfg(all(miri, target_os = "none", target_arch = "x86_64"))]
+        kmiri::pages_died(va, num_pages);
         // Fast path: 1–4 pages -> try to cache them per-CPU.
         if (1..=pcp::PCP_MAX_PAGES).contains(&num_pages) {
             let mut local_owner = AllocLocalOwner::acquire();
@@ -739,6 +764,8 @@ impl GlobalAllocator {
     /// owned by PageRef or permanent metadata; no descriptor
     /// scan validates this.
     pub fn dealloc_dma_pages(&self, va: usize, num_pages: usize, kind: UsageKind) {
+        #[cfg(all(miri, target_os = "none", target_arch = "x86_64"))]
+        kmiri::pages_died(va, num_pages);
         self.record_usage_dealloc(kind, pages_to_bytes(num_pages));
         self.palloc.lock().deallocate_pages(va, num_pages);
     }
