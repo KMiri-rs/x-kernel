@@ -15,6 +15,9 @@ kind = "usable"
 enabled = true
 enabled_at_start = false
 
+[smp]
+num_cpus = 1
+
 [[uart16550]]
 port_base = 0x3f8
 

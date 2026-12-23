@@ -6,6 +6,10 @@ KMiri interpreter from the sibling `kmiri` checkout. It does not enter
 `kruntime::rust_main`, start a scheduler, deliver interrupts, submit device
 DMA, or execute userspace.
 
+`kmiri.toml` explicitly configures one simulated CPU. The kernel's
+`NR_CPUS=4` is a compile-time capacity limit; it does not start additional
+CPUs in this test entry.
+
 ## Run
 
 From the X-Kernel root in the KMiri aggregate repository, use the aggregate
